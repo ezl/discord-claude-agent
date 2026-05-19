@@ -1,0 +1,30 @@
+[env]
+_.file = ".env"
+
+[tasks.restart]
+description = "Restart the agent service"
+run = "ssh -i ~/.ssh/id_ed25519 root@$SERVER_IP 'systemctl restart discord-claude-agent'"
+
+[tasks.logs]
+description = "Tail agent logs"
+run = "ssh -i ~/.ssh/id_ed25519 root@$SERVER_IP 'journalctl -u discord-claude-agent -f'"
+
+[tasks.status]
+description = "Check agent service status"
+run = "ssh -i ~/.ssh/id_ed25519 root@$SERVER_IP 'systemctl status discord-claude-agent --no-pager'"
+
+[tasks.update]
+description = "Pull latest code and restart agent"
+run = "ssh -i ~/.ssh/id_ed25519 root@$SERVER_IP 'cd /home/claude/discord-claude-agent && git pull origin main && systemctl restart discord-claude-agent'"
+
+[tasks.claude]
+description = "Attach to the persistent Claude Code tmux session on the server"
+run = "TERM=xterm-256color ssh -i ~/.ssh/id_ed25519 root@$SERVER_IP -t \"su - claude -c 'tmux attach -t claude-agent'\""
+
+[tasks.secrets]
+description = "Edit secrets (.env) on the server"
+run = "ssh -i ~/.ssh/id_ed25519 root@$SERVER_IP 'nano /home/claude/discord-claude-agent/.env'"
+
+[tasks.secrets-show]
+description = "Print current secret keys (no values)"
+run = "ssh -i ~/.ssh/id_ed25519 root@$SERVER_IP \"grep -o '^[^=]*' /home/claude/discord-claude-agent/.env\""
