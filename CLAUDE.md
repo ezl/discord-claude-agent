@@ -4,7 +4,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Is
 
-A generic Discord bot that relays instructions to a persistent Claude Code session running in tmux on a VPS. Users send messages in Discord; the bot forwards them to Claude Code and posts the response back. This is infrastructure — it has no app-specific logic.
+A Discord bot that relays instructions to a persistent Claude Code session running in tmux on a VPS. Each channel has distinct behavior — not all channels execute code immediately.
+
+## Channel Behaviors
+
+| Channel | Behavior |
+|---|---|
+| `#dev` | Execute immediately in Claude tmux. No gates. |
+| `#deploy` | Execute in Claude tmux, then post latest commit SHA as confirmation. |
+| `#features` | Log to `docs/BACKLOG.md` + create GitHub issue. No execution. React 📋. |
+| `#bugs` | Claude investigates (reads logs/code), explains findings, creates GitHub issue, then asks "reply `fix it` to proceed". User replies `fix it` (as a reply to that message) to trigger the fix. |
+| `#logs` | Read-only. Bot posts here: startup, completions, errors, timeouts. |
+
+## Pending Bug Fixes
+
+Bug fix confirmations are tracked in-memory (`pending_bug_fixes` dict). If the bot restarts, pending confirmations are lost — user would need to re-report the bug.
 
 ## Architecture
 
