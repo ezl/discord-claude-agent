@@ -113,16 +113,25 @@ echo 'claude ALL=(ALL) NOPASSWD: /bin/systemctl restart discord-claude-agent, /b
 
 ---
 
-## Part 4: Clone the Repo
+## Part 4: Install Repos and Service
+
+Run from your local machine:
 
 ```bash
-# As root, clone into claude user's home
-git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git /home/claude/project
-chown -R claude:claude /home/claude/project
+./scripts/install.sh YOUR_SERVER_IP https://github.com/YOU/YOUR_REPO.git /home/claude/yourrepo
+```
 
-# Create Python virtualenv
-su - claude -c 'python3 -m venv /home/claude/project/venv'
-su - claude -c '/home/claude/discord-claude-agent/venv/bin/pip install -r /home/claude/discord-claude-agent/requirements.txt'
+This script:
+- Clones this agent repo to `/home/claude/discord-claude-agent/`
+- Clones your app repo to the path you specify
+- Creates a Python venv and installs dependencies
+- Copies `agent.service` to systemd and enables it
+- Creates `/home/claude/discord-claude-agent/.env` from the template
+
+After it finishes, fill in secrets before starting:
+
+```bash
+ssh -i ~/.ssh/id_ed25519 root@YOUR_SERVER_IP 'nano /home/claude/discord-claude-agent/.env'
 ```
 
 ---
@@ -180,17 +189,10 @@ REPO_PATH=/home/claude/project  # Absolute path to your app repo on the server
 
 ## Part 7: systemd Service
 
-Copy `agent.service` from this repo to `/etc/systemd/system/discord-claude-agent.service`:
+`scripts/install.sh` handles this automatically. If you need to do it manually:
 
 ```bash
 cp /home/claude/discord-claude-agent/agent.service /etc/systemd/system/discord-claude-agent.service
-```
-
-The service file runs `bot.py` from `/home/claude/discord-claude-agent/` as the `claude` user.
-
-Then:
-
-```bash
 systemctl daemon-reload
 systemctl enable discord-claude-agent
 systemctl start discord-claude-agent
